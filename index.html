@@ -58,6 +58,10 @@ h3{font-size:14px;color:var(--gold);letter-spacing:.15em;margin:18px 0 10px}
 .mate b{display:block;font-size:15px;color:#fff}
 .mate span{display:block;font-size:11px;color:var(--mute);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .guest{font-size:13px;color:var(--mute);margin-top:8px}
+.tb{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tip{font-size:12px;color:var(--gold2);text-align:center;margin-top:8px}
+#memb{scroll-margin-top:90px}
+.back{display:block;width:100%;margin:-2px 0 10px;padding:10px;border-radius:10px;border:1px solid var(--gold);background:rgba(232,196,106,.12);color:var(--gold2);font-size:14px;font-family:inherit}
 footer{margin-top:26px;text-align:center;font-size:12px;color:var(--mute);line-height:1.8}
 </style></head><body>
 <div class="bg"></div>
@@ -100,34 +104,53 @@ $('q').addEventListener('keydown',e=>{if(e.key==='Enter'){const r=find($('q').va
 $('sug').addEventListener('click',e=>{const li=e.target.closest('li');if(li)show(P[+li.dataset.i])});
 $('clr').onclick=()=>{$('q').value='';sug();$('res').style.display='none';$('hint').style.display='block';$('q').focus()};
 const SB=(()=>{const xs=SEATS.tables.map(t=>t.x),ys=SEATS.tables.map(t=>t.y);return {x:Math.min(...xs)-40,y:Math.min(...ys)-95,w:Math.max(...xs)-Math.min(...xs)+80,h:Math.max(...ys)-Math.min(...ys)+135}})();
-function map(no){
+function map(no,sel){
   let h=`<svg viewBox="${SB.x} ${SB.y} ${SB.w} ${SB.h}" xmlns="http://www.w3.org/2000/svg">`;
   const sx=SB.x+SB.w*0.22,sw=SB.w*0.56;
   h+=`<rect x="${sx}" y="${SB.y+16}" width="${sw}" height="36" rx="8" fill="#13306f" stroke="#e8c46a" stroke-width="1.5"/><text x="${SB.x+SB.w/2}" y="${SB.y+41}" text-anchor="middle" font-size="18" font-weight="700" fill="#e8c46a" letter-spacing="8">舞台</text>`;
-  let hit=null;
-  SEATS.tables.forEach(t=>{const big=t.r>30,tr=big?21:16;
+  let hit=null,top='';
+  SEATS.tables.forEach(t=>{const big=t.r>30,tr=big?21:16,fs=t.no.length>2?11:14;
+    let g=`<g class="tb" data-no="${t.no}"><circle cx="${t.x}" cy="${t.y}" r="${tr+11}" fill="transparent"/>`;
     if(t.no===no){hit={t,tr};return}
-    h+=`<circle cx="${t.x}" cy="${t.y}" r="${tr}" fill="#0f2862" stroke="#4d64a0" stroke-width="1.2"/><text x="${t.x}" y="${t.y+5}" text-anchor="middle" font-size="${t.no.length>2?11:14}" font-weight="700" fill="#8fa3d4">${t.no}</text>`});
+    if(t.no===sel){top=g+`<circle cx="${t.x}" cy="${t.y}" r="${tr+6}" fill="rgba(255,255,255,.12)" stroke="#fff" stroke-width="2" stroke-dasharray="4 3"/><circle cx="${t.x}" cy="${t.y}" r="${tr+1}" fill="#f4f1e6" stroke="#fff" stroke-width="2"/><text x="${t.x}" y="${t.y+5}" text-anchor="middle" font-size="${fs+1}" font-weight="900" fill="#0b1f4d">${t.no}</text></g>`;return}
+    h+=g+`<circle cx="${t.x}" cy="${t.y}" r="${tr}" fill="#0f2862" stroke="#4d64a0" stroke-width="1.2"/><text x="${t.x}" y="${t.y+5}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="#8fa3d4">${t.no}</text></g>`});
   if(hit){const {t,tr}=hit,R=tr+12;
-    h+=`<circle class="tring" cx="${t.x}" cy="${t.y}" r="${R}" fill="none" stroke="#fff1c4" stroke-width="3"/>`;
+    h+=`<g class="tb" data-no="${t.no}"><circle class="tring" cx="${t.x}" cy="${t.y}" r="${R}" fill="none" stroke="#fff1c4" stroke-width="3"/>`;
     h+=`<circle cx="${t.x}" cy="${t.y}" r="${R}" fill="rgba(232,196,106,.2)" stroke="#e8c46a" stroke-width="2.5"/>`;
     h+=`<circle cx="${t.x}" cy="${t.y}" r="${tr+3}" fill="#e8c46a" stroke="#fff1c4" stroke-width="2.5"/>`;
-    h+=`<text x="${t.x}" y="${t.y+6}" text-anchor="middle" font-size="${t.no.length>2?13:18}" font-weight="900" fill="#0b1f4d">${t.no}</text>`}
-  return h+'</svg>'}
+    h+=`<text x="${t.x}" y="${t.y+6}" text-anchor="middle" font-size="${t.no.length>2?13:18}" font-weight="900" fill="#0b1f4d">${t.no}</text></g>`}
+  return h+top+'</svg>'}
+let CUR=null;
+const tName=no=>/^1-/.test(no)?'主桌 '+no:no+' 桌';
+function members(no){
+  const p=CUR,mates=P.filter(x=>x.t===no),g=GUEST[no]||0,own=no===p.t;
+  return `<h3>${own?'同桌成員':tName(no)+' 成員'}　${mates.length+g} 名</h3>
+    ${own?'':`<button class="back" id="back">← 回到 ${esc(p.name)} 的桌（${tName(p.t)}）</button>`}
+    <div class="mates">${mates.map(m=>`<div class="mate${m===p?' me':''}" data-i="${P.indexOf(m)}"><b>${esc(m.name)}</b><span>${esc(m.dept||'　')}</span></div>`).join('')}</div>
+    ${g?`<div class="guest">＋ 來賓 ${g} 名</div>`:''}${!mates.length&&g?'':''}`}
+function pick(no){
+  $('mapbox').innerHTML=map(CUR.t,no===CUR.t?null:no);
+  $('memb').innerHTML=members(no);bindMemb();
+  if(no!==CUR.t){const el=$('memb');setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'start'}),30)}
+}
+function bindMemb(){
+  $('memb').querySelectorAll('.mate').forEach(el=>el.onclick=()=>show(P[+el.dataset.i]));
+  const b=$('back');if(b)b.onclick=()=>{pick(CUR.t);$('mapbox').scrollIntoView({behavior:'smooth',block:'center'})};
+}
 function show(p){
+  CUR=p;
   $('sug').innerHTML='';$('q').value=p.name;$('q').blur();$('hint').style.display='none';
-  const mates=P.filter(x=>x.t===p.t),g=GUEST[p.t]||0;
   $('res').innerHTML=`<div class="card">
     <div class="who"><div><div class="nm">${esc(p.name)}</div><div class="dp">${esc(p.dept)}${p.office?'<br>'+esc(p.office)+' 事務所':''}</div></div>
     <div class="tno"><div class="k">TABLE</div><div class="v">${/^1-/.test(p.t)?'<small>主桌</small>'+p.t:p.t+'<small>桌</small>'}</div></div></div>
-    <div class="map">${map(p.t)}</div>
-    <div class="lg"><span><i style="background:#e8c46a"></i>這一桌</span><span><i style="background:#0f2862;border:1px solid #4d64a0"></i>其他桌</span></div>
-    <h3>同桌成員　${mates.length+g} 名</h3>
-    <div class="mates">${mates.map(m=>`<div class="mate${m===p?' me':''}" data-i="${P.indexOf(m)}"><b>${esc(m.name)}</b><span>${esc(m.dept||'　')}</span></div>`).join('')}</div>
-    ${g?`<div class="guest">＋ 來賓 ${g} 名</div>`:''}
+    <div class="map" id="mapbox">${map(p.t)}</div>
+    <div class="lg"><span><i style="background:#e8c46a"></i>${esc(p.name)} 的桌</span><span><i style="background:#f4f1e6"></i>正在查看</span></div>
+    <div class="tip">👆 點地圖上任何一桌，可以看那桌有誰</div>
+    <div id="memb">${members(p.t)}</div>
   </div>`;
+  bindMemb();
+  $('mapbox').onclick=e=>{const g=e.target.closest('.tb');if(g)pick(g.dataset.no)};
   const r=$('res');r.style.display='none';void r.offsetWidth;r.style.display='block';
-  r.querySelectorAll('.mate').forEach(el=>el.onclick=()=>{show(P[+el.dataset.i]);window.scrollTo({top:r.offsetTop-90,behavior:'smooth'})});
   setTimeout(()=>window.scrollTo({top:r.offsetTop-90,behavior:'smooth'}),50);
 }
 const q0=new URLSearchParams(location.search).get('q');if(q0){$('q').value=q0;const r=find(q0);if(r.length===1)show(r[0]);else sug()}
