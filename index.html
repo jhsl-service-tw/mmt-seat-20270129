@@ -196,7 +196,7 @@ function show(p){
   let D=null,open=false,at=0,err=false,timer=null,ing=false,next=0;
   const hm=t=>new Date(t).toTimeString().slice(0,5);
   /* 省額度設定：只有定期更新，沒有手動更新。重新整理網頁時沿用上次結果，時間到才讀取 */
-  const LIVE=120000,END=600000,CAP=60;   // 每2分鐘更新、抽獎結束後10分鐘、每支手機每日上限60次
+  const LIVE=180000,END=600000,CAP=60;   // 每3分鐘更新、抽獎結束後10分鐘、每支手機每日上限60次
   /* 只有抽獎時段才讀取，其他時間完全不讀。時段要改就改這兩行；活動前測試請在網址後面加 ?test=1 */
   const T0=Date.parse('2027-01-29T19:30:00+08:00'),T1=Date.parse('2027-01-29T21:00:00+08:00');
   const TEST=new URLSearchParams(location.search).get('test')==='1';
@@ -227,7 +227,7 @@ function show(p){
     return `<div class="pz${now?' now':''}">${now?'<span class="st">現在抽獎中／抽選中</span>':''}<div class="pt"><b>${esc(p.n)}</b><span>${p.c?`${n}／${p.c} 名`:''}</span></div>${p.d?`<div class="ds">${esc(p.d)}</div>`:''}${n?`<div class="ws">${p.w.map(w=>`<div class="w"><b>${esc(w.n)}</b><span>${w.t?esc(tName(w.t))+'・':''}${esc(w.d)}</span></div>`).join('')}</div>`:'<div class="wait">等待揭曉</div>'}</div>`}
   function draw(){if(!open||!D){$('live').innerHTML='';return}
     const L=D.list||[],cur=L.find(p=>p.i===D.cur),rest=L.filter(p=>p!==cur).sort((a,b)=>b.i-a.i);
-    $('live').innerHTML=`<div class="bar"><span>${err?'連線不穩，稍後自動更新':D.end?'抽獎已結束':'每 2 分鐘自動更新'}${at?'　'+hm(at):''}</span></div>`+
+    $('live').innerHTML=`<div class="bar"><span>${err?'連線不穩，稍後自動更新':D.end?'抽獎已結束':'每 3 分鐘自動更新'}${at?'　'+hm(at):''}</span></div>`+
       (D.end?'<div class="msg">抽獎結束，恭喜所有得獎者！</div>':D.brk?'<div class="msg">休息時間，稍後繼續抽獎</div>':'')+(cur?card(cur,true):'')+rest.map(p=>card(p,false)).join('')+(!L.length?'<div class="msg">抽獎即將開始</div>':'');}
   $('n1').onclick=()=>{tab(false);window.scrollTo(0,0)};$('n2').onclick=()=>{tab(true);window.scrollTo(0,0)};
   document.addEventListener('visibilitychange',()=>{if(document.hidden)clearTimeout(timer);else plan()});
