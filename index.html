@@ -172,7 +172,7 @@ function show(p){
 }
 /* ---------- 座位名單：開網頁時向雲端讀一次，30 分鐘內重開沿用上次結果 ---------- */
 (()=>{
-  const U='https://firestore.googleapis.com/v1/projects/mmt-lottery-2027/databases/(default)/documents/lottery/seats?key=AIzaSyBVpY3Tnnd0o3b5g7c2w9TedD-scgKTJNM',K='mmt2027_seats';
+  const U='https://firestore.googleapis.com/v1/projects/mmt-lottery-2027/databases/(default)/documents/lottery/seats',K='mmt2027_seats';
   let first=true,wait=4000;
   function use(t){const d=JSON.parse(t);P=d.p.map(a=>({id:a[0],name:a[1],dept:a[2],office:a[3],t:a[4],k:norm(a[1])}));GUEST=d.g||{};RDY=1;
     const q0=first&&new URLSearchParams(location.search).get('q');first=false;if(q0){$('q').value=q0;const r=find(q0);if(r.length===1){show(r[0]);return}}if(!CUR)sug()}
@@ -184,14 +184,15 @@ function show(p){
       if(r.status===404||r.status===403){none();return}
       if(!r.ok)throw 0;const f=(await r.json()).fields||{},t=(f.data&&f.data.stringValue)||'';
       if(!t){none();return}
-      use(t);try{localStorage.setItem(K,JSON.stringify({at:Date.now(),t}))}catch(e){}}
+      try{use(t)}catch(x){none();return}
+      try{localStorage.setItem(K,JSON.stringify({at:Date.now(),t}))}catch(e){}}
     catch(e){if(C&&C.t&&Date.now()-C.at<432e5&&RDY!==1){try{use(C.t);return}catch(x){}}if(RDY!==1){RDY=3;sug();setTimeout(load,wait+Math.random()*2000);wait=Math.min(30000,wait*1.6)}}
     finally{clearTimeout(to)}}
   load();
 })();
 /* ---------- 抽獎狀況：由抽獎系統後台開放後才顯示 ---------- */
 (()=>{
-  const URL_='https://firestore.googleapis.com/v1/projects/mmt-lottery-2027/databases/(default)/documents/lottery/live?key=AIzaSyBVpY3Tnnd0o3b5g7c2w9TedD-scgKTJNM';
+  const URL_='https://firestore.googleapis.com/v1/projects/mmt-lottery-2027/databases/(default)/documents/lottery/live';
   let D=null,open=false,at=0,err=false,timer=null,ing=false,next=0;
   const hm=t=>new Date(t).toTimeString().slice(0,5);
   /* 省額度設定：只有定期更新，沒有手動更新。重新整理網頁時沿用上次結果，時間到才讀取 */
