@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>領獎確認｜2027 忘年會</title>
+<style>
+:root{--bg:#1e2535;--card:#29334a;--line:#3d4a68;--ac:#4fc3f7;--ok:#3ddc97;--ng:#ff6b6b;--mut:#a9b6d0}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:#fff;font-family:-apple-system,"PingFang TC","Microsoft JhengHei","Noto Sans CJK TC",sans-serif;font-size:17px;line-height:1.45;padding:calc(10px + env(safe-area-inset-top)) 14px calc(20px + env(safe-area-inset-bottom));max-width:720px;margin:auto}
+button,input,select{font:inherit;color:inherit}button{border:0;border-radius:12px;padding:13px 16px;background:#36425e;font-weight:700;cursor:pointer;min-height:48px}
+button:disabled{opacity:.5}button.p{background:var(--ac);color:#0c2233}input,select{width:100%;background:#141a27;border:2px solid var(--line);border-radius:12px;padding:12px 14px;min-height:50px}input:focus{outline:0;border-color:var(--ac)}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}h1{font-size:19px}#st{font-size:13px;padding:4px 10px;border-radius:99px;background:#1f7a4d;white-space:nowrap}#st.bad{background:#a83a3a}#st.demo{background:#8a6a12}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.tabs button.on{background:var(--ac);color:#0c2233}
+.q{display:flex;gap:8px}.q input{font-size:32px;font-weight:800;letter-spacing:.12em;text-align:center;flex:1;min-width:0}.q.name input{letter-spacing:0;font-size:26px}.q button{flex:none}
+.sub{display:flex;justify-content:space-between;margin:8px 0 14px}.sub button{background:none;color:var(--ac);padding:6px 2px;min-height:40px;font-weight:400}
+.card{background:var(--card);border-radius:18px;padding:18px;border-left:10px solid var(--ok);margin-bottom:12px;text-align:center}.card.done{border-color:var(--ng)}.card.void,.card.none{border-color:#7b879f}
+.tag{display:inline-block;font-weight:800;font-size:18px;padding:3px 16px;border-radius:99px;background:var(--ok);color:#06291a}.done .tag{background:var(--ng);color:#360808}.void .tag,.none .tag{background:#7b879f;color:#111}
+.nm{font-size:clamp(46px,14vw,76px);font-weight:900;letter-spacing:.08em;line-height:1.2;margin:8px 0 2px;overflow-wrap:anywhere}.dp{color:var(--mut)}.pz{font-size:clamp(26px,7.4vw,38px);font-weight:900;color:#ffd35c;margin-top:12px;line-height:1.25}.ps{font-size:16px;color:#ffe9b0}
+.card .p{width:100%;font-size:24px;min-height:66px;margin-top:16px;background:var(--ok);color:#06291a}.card .u{margin-top:14px;font-weight:400;background:#36425e}
+.pick{width:100%;text-align:left;display:flex;justify-content:space-between;margin-bottom:8px;font-size:20px}.hint{color:var(--mut);text-align:center;padding:26px 0}
+.cnt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.cnt button{background:var(--card);padding:10px 4px;font-weight:400}.cnt button.on{outline:3px solid var(--ac)}.cnt b{display:block;font-size:30px}
+h3{color:var(--ac);font-size:16px;margin:16px 0 6px}.li{display:flex;align-items:center;gap:10px;background:var(--card);padding:10px 12px;border-radius:10px;margin-bottom:5px;width:100%;text-align:left;font-weight:400;min-height:48px}.li i{font-style:normal;color:var(--mut);width:3.2em}.li b{flex:1;font-size:19px}.li s{text-decoration:none;font-size:15px;color:var(--ok)}.li.d s{color:var(--ng)}
+#login{display:grid;gap:12px;max-width:420px;margin:8vh auto}label{display:grid;gap:4px;color:var(--mut);font-size:15px}label *{color:#fff;font-size:17px}#msg{color:#ffb3b3;min-height:1.5em}
+#toast{position:fixed;left:14px;right:14px;bottom:calc(20px + env(safe-area-inset-bottom));background:#a83a3a;padding:14px;border-radius:12px;font-weight:700;text-align:center;display:none;max-width:692px;margin:auto}
+[hidden]{display:none !important}
+</style></head><body>
+<header><h1>領獎確認</h1><span id="st"></span></header>
+<form id="login" hidden><label>帳號<input id="em" type="email" autocomplete="username" required></label><label>密碼<input id="pw" type="password" autocomplete="current-password" required></label><button class="p">登入</button><div id="msg"></div></form>
+<main id="app" hidden>
+<div class="tabs"><button id="t1" class="on">查詢</button><button id="t2">中獎名單</button></div>
+<section id="v1"><div class="q" id="qb"><input id="q" inputmode="numeric" maxlength="4" placeholder="員工編號" autocomplete="off" aria-label="員工編號或姓名"><button id="nx" class="p">下一位</button></div>
+<div class="sub"><button id="md">改用姓名查</button><span id="up" style="color:var(--mut);font-size:14px;align-self:center"></span></div><div id="res"></div></section>
+<section id="v2" hidden><div class="cnt" id="cnt"></div><div id="list"></div></section></main>
+<div id="toast" role="alert"></div>
+<script>
+const CFG={apiKey:"AIzaSyBVpY3Tnnd0o3b5g7c2w9TedD-scgKTJNM",projectId:"mmt-lottery-2027"};
+const DEMO=!CFG,$=i=>document.getElementById(i),esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const LK='mmt2027_staff';let A={rt:'',em:''};try{A=Object.assign(A,JSON.parse(localStorage.getItem(LK)||'{}'))}catch(e){}
+const keep=()=>{try{localStorage.setItem(LK,JSON.stringify(A))}catch(e){}};
+let W=[],C={},tok='',exp=0,okAt=0,byName=false,sel=null,flt='todo',busy=false,timer=null;
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',5000)}
+async function req(u,o){const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);try{const r=await fetch(u,Object.assign({signal:c.signal},o)),j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(((j.error||(Array.isArray(j)&&j[0]&&j[0].error)||{}).message)||'HTTP '+r.status);e.http=r.status;throw e}return j}finally{clearTimeout(t)}}
+async function token(){if(tok&&Date.now()<exp-60000)return tok;const j=await req('https://securetoken.googleapis.com/v1/token?key='+encodeURIComponent(CFG.apiKey),{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(A.rt)});tok=j.id_token;exp=Date.now()+(+j.expires_in||3600)*1000;A.rt=j.refresh_token||A.rt;keep();return tok}
+const base=()=>`https://firestore.googleapis.com/v1/projects/${encodeURIComponent(CFG.projectId)}/databases/(default)/documents`;
+const read=d=>token().then(t=>req(base()+'/lottery/'+d,{headers:{Authorization:'Bearer '+t}})).catch(e=>{if(e.http===404)return {fields:{}};if(e.http===401)tok='';throw e});
+const claims=j=>{const o={},f=((((j.fields||{}).d||{}).mapValue||{}).fields)||{};for(const k in f)if(f[k].stringValue)o[k]=f[k].stringValue;return o};
+async function pull(){if(DEMO)return;clearTimeout(timer);
+  try{const [a,b]=await Promise.all([read('staff'),read('claims')]);const nw=JSON.parse(((a.fields||{}).data||{}).stringValue||'[]'),nc=claims(b),ch=JSON.stringify([nw,nc])!==JSON.stringify([W,C]);W=nw;C=nc;okAt=Date.now();stat();if(ch)render()}
+  catch(e){if(e.http===400&&/TOKEN|USER/.test(e.message)){A.rt='';keep();show();return}stat(e)}
+  clearTimeout(timer);if(!document.hidden)timer=setTimeout(pull,10000)}
+function stat(e){const s=$('st');if(DEMO){s.className='demo';s.textContent='試用（假資料）';return}s.className=e?'bad':'';s.textContent=e?(e.http===403?'沒有讀取權限':'連線中斷'):'連線正常';$('up').textContent=okAt?'更新 '+new Date(okAt).toTimeString().slice(0,8):''}
+async function mark(k,on){if(busy)return;busy=true;render();const v=on?new Date().toTimeString().slice(0,8):'';
+  try{if(!DEMO){const now=claims(await read('claims'));if(on&&now[k]){C=now;busy=false;render();toast('這位在 '+now[k].slice(0,8)+' 已經領過，請不要重複發');return}
+      const t=await token();await req(base()+'/lottery/claims?updateMask.fieldPaths=d.'+k,{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify({fields:{d:{mapValue:{fields:{[k]:{stringValue:v}}}}}})})}
+    if(v)C[k]=v;else delete C[k]}
+  catch(e){toast('沒有存到！請先記在紙本簽收表，連線恢復後再按一次')}
+  busy=false;render()}
+function card(w){const c=C[w.k],st=w.v?'void':c?'done':'';
+  return `<div class="card ${st}"><span class="tag">${w.v?'已重抽，取消資格':c?'已經領過':'中獎，尚未領取'}</span><div class="nm">${esc(w.n)}</div><div class="dp">${esc(w.id)}　${esc(w.o)}${w.t?'　'+esc(w.t)+' 桌':''}<br>${esc(w.d)}</div><div class="pz">${esc(w.p)}</div>${w.s?`<div class="ps">${esc(w.s)}</div>`:''}${w.v?'':c?`<div style="margin-top:12px;font-size:20px">${esc(c.slice(0,8))} 領取</div><button class="u" data-u="${w.k}">按錯了，取消已領取</button>`:`<button class="p" data-m="${w.k}" ${busy?'disabled':''}>${busy?'儲存中…':'已領取'}</button>`}</div>`}
+function render(){
+  const q=$('q').value.trim().toUpperCase();let h='';
+  if(!q)h=`<div class="hint">問社員員工編號，輸入 4 碼<br>畫面出現姓名後唱名確認</div>`;
+  else if(!byName){if(q.length<4){const r=q.length===3?W.filter(w=>w.id==='C'+q):[];h=r.map(w=>`<button class="pick" data-l="${w.id}"><span>${esc(w.n)}</span><span class="dp">${w.id}</span></button>`).join('')+'<div class="hint">請輸入 4 碼（C 開頭的編號只輸入後 3 碼）</div>'}else{const r=W.filter(w=>w.id.toUpperCase()===q).sort((a,b)=>a.v-b.v);h=r.length?r.map(card).join(''):`<div class="card none"><span class="tag">沒有中獎</span><div class="nm">${esc(q)}</div><div class="dp">中獎名單沒有這個編號，請再問一次</div></div>`}}
+  else{const r=W.filter(w=>w.n.toUpperCase().includes(q));const one=sel&&r.find(w=>w.k===sel)||(r.length===1?r[0]:null);h=one?card(one):r.length?r.slice(0,30).map(w=>`<button class="pick" data-s="${w.k}"><span>${esc(w.n)}</span><span class="dp">${esc(w.id)}</span></button>`).join(''):'<div class="card none"><span class="tag">中獎名單沒有這個姓名</span></div>'}
+  $('res').innerHTML=h;
+  const live=W.filter(w=>!w.v),d=live.filter(w=>C[w.k]).length;
+  $('cnt').innerHTML=[['todo','未領',live.length-d],['done','已領',d],['all','全部',live.length]].map(x=>`<button data-f="${x[0]}" class="${flt===x[0]?'on':''}"><b>${x[2]}</b>${x[1]}</button>`).join('');
+  const sh=live.filter(w=>flt==='all'||(flt==='done')===!!C[w.k]),g={};sh.forEach(w=>(g[w.i]=g[w.i]||[]).push(w));
+  $('list').innerHTML=Object.keys(g).sort((a,b)=>a-b).map(i=>`<h3>${esc(g[i][0].p)}（${g[i].length} 位）</h3>`+g[i].sort((a,b)=>a.id<b.id?-1:1).map(w=>`<button class="li ${C[w.k]?'d':''}" data-l="${esc(w.id)}"><i>${esc(w.id)}</i><b>${esc(w.n)}</b><s>${C[w.k]?'已領 '+C[w.k].slice(0,5):'未領'}</s></button>`).join('')).join('')||'<div class="hint">沒有資料</div>'}
+function tab(n){$('v1').hidden=n!==1;$('v2').hidden=n!==2;$('t1').classList.toggle('on',n===1);$('t2').classList.toggle('on',n===2)}
+function mode(b){byName=b;sel=null;const q=$('q');q.value='';q.inputMode=b?'text':'numeric';q.maxLength=b?12:4;q.placeholder=b?'姓名':'員工編號';$('qb').classList.toggle('name',b);$('md').textContent=b?'改用員工編號查':'改用姓名查';render();q.focus()}
+function show(){const on=DEMO||!!A.rt;$('login').hidden=on;$('app').hidden=!on;$('em').value=A.em;stat();if(on){render();pull()}else $('st').textContent='未登入'}
+$('q').oninput=()=>{sel=null;render();if(!byName&&$('q').value.length===4)$('q').blur()};
+$('nx').onclick=()=>{$('q').value='';sel=null;render();$('q').focus()};$('md').onclick=()=>mode(!byName);$('t1').onclick=()=>tab(1);$('t2').onclick=()=>tab(2);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-m],[data-u],[data-s],[data-f],[data-l]');if(!b)return;const d=b.dataset;
+  if(d.m)mark(d.m,true);else if(d.u){if(confirm('確定取消「已領取」？'))mark(d.u,false)}else if(d.s){sel=d.s;render()}else if(d.f){flt=d.f;render()}else if(d.l){mode(false);$('q').value=d.l;$('q').blur();render();tab(1);scrollTo(0,0)}});
+$('login').onsubmit=async e=>{e.preventDefault();$('msg').textContent='登入中…';try{const j=await req('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+encodeURIComponent(CFG.apiKey),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:$('em').value.trim(),password:$('pw').value,returnSecureToken:true})});tok=j.idToken;exp=Date.now()+(+j.expiresIn||3600)*1000;A={rt:j.refreshToken,em:$('em').value.trim()};keep();$('pw').value='';$('msg').textContent='';show()}catch(x){$('msg').textContent=x.http?'帳號或密碼不正確':'網路無法連線'}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&A.rt)pull()});
+if(DEMO)W=[['9001','王小明','CFA 採購課','台中','18','現金 6,000元','',4],['9002','陳大文','L&A 工事課','台南','25','現金 6,000元','',4],['9003','林美華','纖維 營業課','台北','7','現金 10,000元','',9],['9004','林志豪','CFA 安全課','新竹','30','Nintendo Switch 2','',14],['9005','張雅婷','管理本部 總務課','台北','3','iPhone 18 Pro','',19],['9006','黃建華','CFA 工事課','台中','12','現金 6,000元','',4,1]].map((x,i)=>({k:'w'+i,id:x[0],n:x[1],d:x[2],o:x[3],t:x[4],p:x[5],s:x[6],i:x[7],v:x[8]||0}));
+show();
+</script></body></html>
